@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بنك الحظ – الأدب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Cairo:wght@400;600;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lively classroom game night, a real boxed board game on the table
+   IDEA: the Egyptian "بنك الحظ" board, its squares named after the lessons
+   PICTURE: the ivory board itself with pawns, dice and the jackpot in its middle
+   COLOUR and TYPE: oxblood table, ivory board, four lesson colours, gold money; Reem Kufi titles, Cairo text, Amiri for quotes
+   LAYOUT: fixed 16:9 stage scaled to the screen: board left, bank panel right, question card over everything */
+:root{--table:#4a1019;--table2:#6b1a27;--ivory:#f7f0e1;--ivory2:#efe4cc;--ink:#2a1a14;--gold:#e3b23c;--gold2:#b8861c;
+--A:#1d7874;--B:#d4901a;--C:#b5313f;--D:#3b4f91;--ok:#2f8f4e;--bad:#c23a2b;color-scheme:light}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%}
+body{background:radial-gradient(circle at 30% 20%,#7a2232,var(--table) 55%,#2c0910);color:var(--ink);font:18px/1.5 Cairo,Tahoma,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#wrap{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:1600px;height:900px;position:relative;transform-origin:center;flex:none}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+
+<style>
+#board{position:absolute;left:24px;top:24px;width:852px;height:852px;background:var(--ivory2);border-radius:18px;padding:10px;
+box-shadow:0 30px 60px #0008,0 0 0 6px #2c0910,0 0 0 10px var(--gold2);display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);gap:4px;direction:ltr}
+.sq{background:var(--ivory);border-radius:8px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+padding:4px;overflow:hidden;direction:rtl;box-shadow:inset 0 -3px 0 #0001}
+.sq .band{position:absolute;top:0;left:0;right:0;height:22px}
+.sq .nm{font-weight:800;font-size:15px;line-height:1.2;margin-top:16px}
+.sq .pr{font-size:13px;color:#7a5a3a;font-weight:700}
+.sq .own{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);height:8px;width:60%;border-radius:6px}
+.sq.corner{background:linear-gradient(160deg,#fff8ea,#eedcb6)}
+.sq.corner .nm{font-family:'Reem Kufi',Cairo;font-size:21px;margin:4px 0 0}
+.sq.corner .ic{width:46px;height:46px}
+.sq.luck{background:linear-gradient(160deg,#fff6df,#f3dfb0)}
+.sq.luck .nm{font-family:'Reem Kufi';font-size:22px;color:var(--table2);margin:2px 0 0}
+.sq.hit{animation:hit .5s}
+@keyframes hit{50%{box-shadow:0 0 0 5px var(--gold),inset 0 -3px 0 #0001}}
+#center{grid-column:2/7;grid-row:2/7;border-radius:12px;background:radial-gradient(circle at 50% 40%,#fffaf0,#efe0c0);position:relative;direction:rtl;
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 0 0 2px #d9c49a}
+#logo{font-family:'Reem Kufi';font-size:84px;line-height:1;color:var(--table2);text-shadow:0 3px 0 #e3b23c66;transform:rotate(-4deg)}
+#sub{font-weight:800;font-size:22px;color:#6b4a2c;background:var(--gold);padding:2px 22px;border-radius:30px;transform:rotate(-4deg);margin-top:-4px}
+#jack{margin-top:26px;display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:10px 22px;box-shadow:0 6px 0 #d9c49a}
+#jack .lbl{font-size:16px;font-weight:700;color:#7a5a3a}
+#jack .v{font-family:'Reem Kufi';font-size:38px;color:var(--gold2);line-height:1}
+#decks{display:flex;gap:26px;margin-top:20px}
+.deck{width:150px;height:96px;border-radius:12px;display:grid;place-items:center;font-family:'Reem Kufi';font-size:26px;color:#fff;transform:rotate(var(--r));
+box-shadow:4px 4px 0 #0002,8px 8px 0 #00000014}
+#qleft{font-size:15px;color:#6b4a2c;font-weight:700}
+.tok{position:absolute;width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 8px #0006;display:grid;place-items:center;
+color:#fff;font-weight:800;font-size:14px;transition:left .2s,top .2s;z-index:5;direction:ltr}
+.tok.cur{animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+</style>
+<div id="board"></div>
+
+<style>
+#panel{position:absolute;right:24px;top:24px;width:676px;height:852px;display:flex;flex-direction:column;gap:14px;color:var(--ivory)}
+#top{display:flex;align-items:center;justify-content:space-between}
+#top h1{font-family:'Reem Kufi';font-size:40px;line-height:1.1;color:var(--gold)}
+#top h1 small{display:block;font-family:Cairo;font-size:17px;color:#f0d9b0;font-weight:600}
+.tools{display:flex;gap:8px}
+.tbtn{background:#ffffff1a;color:var(--ivory);border-radius:12px;padding:8px 14px;font-size:15px;font-weight:700;min-height:44px}
+.tbtn:hover{background:#ffffff2e}
+#turn{background:var(--ivory);color:var(--ink);border-radius:18px;padding:16px 20px;display:flex;align-items:center;gap:18px;box-shadow:0 8px 0 #2c0910}
+#turn .who{flex:1}
+#turn .who .k{font-size:15px;color:#7a5a3a;font-weight:700}
+#turn .who .n{font-family:'Reem Kufi';font-size:34px;line-height:1.15}
+#turn .who .msg{font-size:16px;font-weight:600;color:#5a3d26;min-height:24px}
+#dice{display:flex;gap:10px}
+.die{width:64px;height:64px;background:#fff;border-radius:14px;box-shadow:inset 0 -5px 0 #0002,0 4px 0 #0003;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px}
+.die i{width:12px;height:12px;border-radius:50%;background:var(--ink);place-self:center;visibility:hidden}
+.die i.on{visibility:visible}
+.die.roll{animation:shake .12s infinite}
+@keyframes shake{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+#roll{background:linear-gradient(var(--gold),var(--gold2));color:#3a2410;font-family:'Reem Kufi';font-size:28px;border-radius:16px;padding:10px 26px;
+box-shadow:0 6px 0 #7a5410;min-height:64px}
+#roll:active{transform:translateY(3px);box-shadow:0 3px 0 #7a5410}
+#roll:disabled{filter:grayscale(.7) brightness(.8);cursor:default}
+#teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.team{background:#ffffff14;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;border:2px solid transparent}
+.team.cur{background:#ffffff26;border-color:var(--gold)}
+.team .dot{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;border:3px solid #fff}
+.team .tn{font-weight:800;font-size:19px;line-height:1.2}
+.team .tm{font-family:'Reem Kufi';font-size:26px;color:var(--gold);line-height:1.2;direction:ltr;text-align:right}
+.team .tm.neg{color:#ff8b7b}
+.team .tp{font-size:14px;color:#f0d9b0}
+.team .props{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px}
+.team .props b{width:12px;height:12px;border-radius:3px}
+#log{flex:1;background:#00000030;border-radius:16px;padding:12px 16px;overflow:auto;font-size:15px;color:#f3e3c6}
+#log p{padding:4px 0;border-bottom:1px solid #ffffff14}
+#log p:first-child{color:#fff;font-weight:700}
+</style>
+<div id="panel">
+  <div id="top">
+    <h1>بنك الحظ<small>مسابقة الأدب – صدر الإسلام والعصر الأموي</small></h1>
+    <div class="tools">
+      <button class="tbtn" id="snd">الصوت: يعمل</button>
+      <button class="tbtn" id="fs">ملء الشاشة</button>
+      <button class="tbtn" id="end">إنهاء اللعبة</button>
+    </div>
+  </div>
+  <div id="turn">
+    <div class="who"><div class="k">الدور على</div><div class="n" id="tname">—</div><div class="msg" id="tmsg">ارمِ الزهر للبدء</div></div>
+    <div id="dice"><div class="die" id="d1"></div><div class="die" id="d2"></div></div>
+    <button id="roll">ارمِ الزهر</button>
+  </div>
+  <div id="teams"></div>
+  <div id="log"></div>
+</div>
+
+<style>
+.ov{position:absolute;inset:0;background:#1a0509cc;display:none;place-items:center;z-index:20;backdrop-filter:blur(3px)}
+.ov.show{display:grid}
+.card{background:var(--ivory);border-radius:24px;box-shadow:0 30px 80px #000a;position:relative;overflow:hidden}
+#qcard{width:1240px;max-height:840px;display:flex;flex-direction:column}
+#qhead{display:flex;align-items:center;gap:16px;padding:16px 28px;color:#fff}
+#qhead .sqn{font-family:'Reem Kufi';font-size:30px;flex:1}
+#qhead .tn{font-weight:700;font-size:20px;background:#ffffff2a;padding:4px 16px;border-radius:30px}
+#timer{width:70px;height:70px;position:relative;flex:none}
+#timer svg{width:70px;height:70px;transform:rotate(-90deg)}
+#timer span{position:absolute;inset:0;display:grid;place-items:center;font-family:'Reem Kufi';font-size:28px}
+#qbody{padding:22px 34px 26px;overflow:auto}
+#qlead{font-weight:800;font-size:22px;color:#6b4a2c}
+#qpass{font-family:Amiri,serif;font-size:28px;line-height:1.75;background:#fff;border-right:6px solid var(--gold);border-radius:12px;padding:12px 22px;margin:10px 0 14px;color:#2a1a14}
+#qq{font-weight:800;font-size:27px;line-height:1.45;margin:6px 0 16px}
+#qopts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{background:#fff;border-radius:16px;padding:14px 18px;display:flex;gap:14px;align-items:center;text-align:right;font-size:23px;font-weight:700;color:var(--ink);
+box-shadow:0 5px 0 #d9c49a;min-height:72px;transition:transform .1s}
+.opt:hover:not(:disabled){transform:translateY(-2px);background:#fffaf0}
+.opt .l{width:44px;height:44px;border-radius:50%;background:var(--ivory2);display:grid;place-items:center;flex:none;font-family:'Reem Kufi';font-size:24px}
+.opt.right{background:#dff3e4;box-shadow:0 5px 0 var(--ok)}
+.opt.right .l{background:var(--ok);color:#fff}
+.opt.wrong{background:#f8ddd8;box-shadow:0 5px 0 var(--bad)}
+.opt.wrong .l{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+#qmodel{display:none;background:#fff;border-radius:16px;padding:16px 22px;font-size:22px;font-weight:600;border-right:6px solid var(--ok);margin-top:6px}
+#qmodel b{color:var(--ok);display:block;font-size:18px}
+#qact{display:flex;gap:12px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.big{font-family:'Reem Kufi';font-size:24px;border-radius:14px;padding:10px 28px;min-height:56px;color:#fff;box-shadow:0 5px 0 #0003}
+.b-gold{background:linear-gradient(var(--gold),var(--gold2));color:#3a2410}
+.b-ok{background:var(--ok)}.b-bad{background:var(--bad)}.b-dark{background:var(--table2)}
+#qres{display:none;text-align:center;font-family:'Reem Kufi';font-size:34px;margin-top:14px}
+#qres small{display:block;font-family:Cairo;font-size:20px;font-weight:700;color:#5a3d26}
+</style>
+<div class="ov" id="qov"><div class="card" id="qcard">
+  <div id="qhead"><div class="sqn" id="qsq"></div><div class="tn" id="qteam"></div>
+    <div id="timer"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="30" fill="none" stroke="#ffffff40" stroke-width="7"/><circle id="tring" cx="35" cy="35" r="30" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="188.5"/></svg><span id="tsec">30</span></div></div>
+  <div id="qbody">
+    <div id="qlead"></div><div id="qpass"></div><div id="qq"></div>
+    <div id="qopts"></div>
+    <div id="qmodel"><b>الإجابة النموذجية</b><span id="qmt"></span></div>
+    <div id="qres"></div>
+    <div id="qact"></div>
+  </div>
+</div></div>
+
+<style>
+#cardov .card{width:640px;padding:36px 40px;text-align:center;transform:rotate(-2deg)}
+#cardov .ck{font-family:'Reem Kufi';font-size:26px;color:#fff;background:var(--table2);display:inline-block;padding:4px 26px;border-radius:30px}
+#cardov .ct{font-family:'Reem Kufi';font-size:40px;line-height:1.3;margin:22px 0 10px;color:var(--ink)}
+#cardov .cd{font-size:22px;font-weight:600;color:#5a3d26;margin-bottom:22px}
+#setov .card{width:1000px;padding:34px 44px}
+#setov h2{font-family:'Reem Kufi';font-size:54px;color:var(--table2);line-height:1.1}
+#setov p.s{font-size:19px;color:#5a3d26;font-weight:600;margin:6px 0 18px}
+.row{display:flex;gap:16px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.row label{font-weight:800;font-size:19px}
+.cnt button{width:48px;height:48px;border-radius:12px;background:var(--ivory2);font-weight:800;font-size:20px;margin-inline-start:4px}
+.cnt button.on{background:var(--table2);color:#fff}
+#names{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:14px 0}
+#names div{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:6px 10px}
+#names i{width:26px;height:26px;border-radius:50%;flex:none}
+#names input{border:0;font:700 18px Cairo;width:100%;background:transparent;min-height:40px}
+#rules{background:#fff;border-radius:14px;padding:12px 18px;font-size:16px;line-height:1.7;color:#4a3220;columns:2;column-gap:30px}
+#rules b{color:var(--table2)}
+#winov .card{width:900px;padding:34px 44px;text-align:center}
+#winov h2{font-family:'Reem Kufi';font-size:56px;color:var(--table2)}
+#rank{margin:16px 0 22px;display:grid;gap:10px}
+#rank div{display:flex;align-items:center;gap:14px;background:#fff;border-radius:14px;padding:10px 18px;font-size:22px;font-weight:800}
+#rank div:first-child{background:#fff3cc;box-shadow:0 0 0 3px var(--gold)}
+#rank .pos{font-family:'Reem Kufi';font-size:30px;width:40px}
+#rank .sc{margin-inline-start:auto;font-family:'Reem Kufi';color:var(--gold2);direction:ltr}
+#rank small{font-size:15px;color:#7a5a3a;font-weight:600}
+.conf{position:absolute;width:12px;height:18px;top:-20px;z-index:40;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(960px) rotate(720deg)}}
+#toast{position:absolute;left:450px;top:250px;transform:translate(-50%,-50%) scale(.6);opacity:0;font-family:'Reem Kufi';font-size:64px;color:#fff;
+text-shadow:0 4px 0 #0006;z-index:15;pointer-events:none;transition:.35s;direction:ltr}
+#toast.go{opacity:1;transform:translate(-50%,-90%) scale(1)}
+</style>
+<div class="ov" id="cardov"><div class="card"><div class="ck">بطاقة حظ</div><div class="ct" id="ctit"></div><div class="cd" id="cdes"></div><button class="big b-gold" id="cok">تنفيذ</button></div></div>
+
+<div class="ov show" id="setov"><div class="card">
+  <h2>بنك الحظ</h2>
+  <p class="s">مسابقة الأدب: 28 سؤالًا من التدريبات. اختاروا عدد الفرق وأسماءها وابدأوا.</p>
+  <div class="row"><label>عدد الفرق:</label><span class="cnt" id="cnt"></span>
+    <label style="margin-inline-start:30px">رصيد البداية:</label><span class="cnt" id="mny"></span></div>
+  <div id="names"></div>
+  <div id="rules">
+    <b>الزهر:</b> كل فريق يرمي الزهر ويتحرك. المزدوج يعطيه رمية إضافية.<br>
+    <b>خانة درس لا يملكها أحد:</b> سؤال. الإجابة الصحيحة تجعل الخانة ملكًا للفريق، والخاطئة غرامتها 50 تذهب للبنك.<br>
+    <b>خانة يملكها فريق آخر:</b> سؤال. الإجابة الصحيحة تُعفي من الإيجار، والخاطئة تُدفع إيجارًا للمالك (ضعفه لو يملك اللون كله).<br>
+    <b>خانة يملكها الفريق نفسه:</b> سؤال. الإجابة الصحيحة تربح نصف ثمن الخانة.<br>
+    <b>حظ:</b> بطاقة مفاجأة. <b>السؤال الذهبي:</b> +250 أو −100.<br>
+    <b>بنك الحظ:</b> يأخذ كل ما تجمّع من غرامات. <b>المرور بالانطلاق:</b> +200.<br>
+    <b>الفائز:</b> أعلى رصيد + قيمة الخانات المملوكة.
+  </div>
+  <div class="row" style="justify-content:center;margin-top:18px">
+    <button class="big b-dark" id="resume" style="display:none">تكملة اللعبة السابقة</button>
+    <button class="big b-gold" id="start">ابدأ اللعب</button>
+  </div>
+</div></div>
+
+<div class="ov" id="winov"><div class="card"><h2>النتيجة النهائية</h2><div id="rank"></div>
+  <button class="big b-gold" id="again">لعبة جديدة</button> <button class="big b-dark" id="back">رجوع للعبة</button></div></div>
+<div id="toast"></div>
+
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AR=['أ','ب','ج','د'];
+const QS=[
+{l:'خطب معاوية، فقال:',p:'«ومنهم من يطلب الدنيا بعمل الآخرة، ولا يطلب الآخرة بعمل الدنيا، قد طامن من مستوى شخصه وقارب من خطوه».',q:'ما السمة المتحققة في الفقرة السابقة من سمات الخطبة؟',o:['التأثر بمعاني القرآن','النزعة القبلية','التأثر بالحياة الجاهلية','الاحتفاء بالجنس العربي'],a:0},
+{l:'من رسائل هشام بن عبد الملك:',p:'«أما بعد، فقد بلغ أمير المؤمنين كتابك، وفهم ما ذكرت من بسط خالد عليك لسانه في مجلس العامَّة، محتقرًا لقدرك، مستصغرًا لقرابتك من أمير المؤمنين، وعواطف رحمه عليك، وإمساكك عنه تعظيمًا لأمير المؤمنين وسلطانه».',q:'استنتج من الرسالة السابقة سمة من سمات الكتابة في العصر الأموي:',o:['مزجها بالشعر','جودة الصياغة','تضمينها بعض الأمثال','غلبة الطابع الإسلامي في افتتاح الرسالة'],a:1},
+{l:'قال الحسن البصري لعمر بن عبد العزيز:',p:'«أما بعد يا أمير المؤمنين؛ فإن الدنيا دار ظعن وانتقال، وليست بدار إقامة على حال، وإنما أنزل إليها آدم عقوبة فاحذرها؛ فإن الراغب فيها تارك، والغنى فيها فقير...».',q:'ميِّز مما يلي نوع الرسالة السابقة:',o:['دينية','ديوانية','إخوانية','سياسية'],a:0},
+{l:'خطب عمر بن عبد العزيز في الناس، فقال:',p:'«أيها الناس، من ألمَّ بذنب فليستغفر الله -عز وجل- وليتب، فإن عاد فليستغفر وليتب، فإن عاد فليستغفر وليتب، فإنما هي خطايا مطوقة في أعناق الرجال، وإن الهلاك كل الهلاك الإصرار عليها».',q:'استنتج من الخطبة السابقة سمة من سمات الخطبة في العصر الأموي:',o:['التأثر بالقرآن الكريم','تضمين الخطبة بعض الحكم والأمثال','التكلف في المحسنات','غرابة الألفاظ'],a:0},
+{p:'«مصارع الرجال تحت بروق الطمع».',q:'إلى أي فن نثري ينتمي القول السابق؟',o:['الحكمة','الوصية','الأمثال','الخطبة'],a:0},
+{q:'ميِّز سمة اتصف بها أسلوب الأمثال:',o:['سلامة الفكرة','كثرة الصور الخيالية','الإسهاب والإطناب','ترتيب الفكر وتسلسلها'],a:0},
+{p:'«إنك لا تجني من الشوك العنب».',q:'إلى أي فن نثري ينتمي القول السابق؟',o:['الأمثال','الوصية','الحكمة','الخطبة'],a:0},
+{l:'قال المأمون الحارثي:',p:'«أرعوني أسماعكم وأصغوا إليَّ قلوبكم يبلغ الوعظ منكم حيث أريد: طمع بالأهواء الأشرار، وران على قلوبهم الكدر، إن فيما ترى لعبرًا لمن اعتبر؛ أرض موضوعة، وسماء مرفوعة، وشمس تطلع وتغرب...».',q:'الجزء الأخير «أرض موضوعة، وسماء مرفوعة، وشمس تطلع وتغرب» يبرز سمة من السمات الفنية للخطبة. وضِّح:',o:['صعوبة الألفاظ وجمال التعبير','الاعتماد على الأسلوب الخبري وحده','الدقة وقصر العبارات','ركاكة الصياغة والغموض'],a:2},
+{q:'وضِّح الفرق بين الخطبة والوصية.',open:1,m:'الخطبة: فن مخاطبة جمهور من الناس بطريقة إلقائية؛ لإقناعهم واستمالتهم والتأثير فيهم. الوصية: قول حكيم يصدر عن شخص مجرب خبير يوجهه إلى من يحب (غالبًا فرد كالابن) لينتفع به في حياته.'},
+{p:'«رجع بخُفَّيْ حنين».',q:'فيمَ يُضرب هذا المثل؟',o:['الفلاح والنجاح','الخيبة والفشل','الندم والتحسر','ضرورة السعي'],a:1},
+{l:'قال هاشم بن عبد مناف في منافرة قريش وخزاعة:',p:'«يا بني قصي، أنتم كغصني الشجرة، أيهما كسر أوحش صاحبه، والسيف لا يصان إلا بغمده، ورامي العشيرة يصيبه سهمه، ومن أحكمه اللجاج أخرجه إلى البغي».',q:'استنتج الهدف من فن الخطبة:',o:['إظهار المقدرة الأدبية','الإقناع والإمتاع','إثارة المشاعر','التسلية والتلهي'],a:1},
+{q:'ما وسائل الخطيب لتحقيق أهدافه من الخطبة؟',open:1,m:'الإقناع: بالأدلة والبراهين العقلية وترتيب الأفكار. والإمتاع: بجمال الأسلوب وقوة العبارة والصور، وإثارة العواطف والمشاعر.'},
+{l:'قال هاشم بن عبد مناف:',p:'«أيها الناس، عليكم بمكارم الأخلاق؛ فإنها رفعة، وإياكم والأخلاق الدنية؛ فإنها تضع الشرف وتهدم المجد، وإن نهنهة الجاهل أهون من جريرته، ورأس العشيرة يحمل أثقالها، ومقام الحليم عظيم لمن انتفع به».',q:'حدِّد من الفقرة السابقة ما تقتضيه الخطبة من الخطيب:',o:['استخدام المحسنات البديعية المتكلفة','اللجوء للفظ المعقَّد الغامض','تنوع الأسلوب بين الخبر والإنشاء','الاعتماد على الأسلوب الإنشائي'],a:2},
+{l:'قال حسان بن ثابت:',p:'فكيف رأيتم يوم بدرٍ ضرابنا … وإقدامنا والخيلُ لم تتبدَّدِ',q:'استنتج من البيت السابق غرضًا شعريًّا جديدًا ظهر في عصر صدر الإسلام:',o:['النصح والإرشاد','المغازي والفتوح','الدعوة إلى الله','الزهد'],a:1},
+{q:'كل مما يلي يُعد من الآثار المترتبة على حركة الفتوحات الإسلامية باستثناء:',o:['نقل العرب لغتهم ودينهم وآدابهم إلى الأمم الأخرى','أصبحت اللغة العربية هي اللغة السائدة في كثير من تلك البلدان','دخول أهل البلاد الجديدة في الدين ونبوغهم في اللغة والفقه والعلم','ظهور شعر المراثي؛ لكثرة الحروب والصراعات القبلية'],a:3},
+{q:'اذكر سمة من سمات الشعر في عصر صدر الإسلام من حيث الأسلوب:',o:['التأنق في استخدام الأساليب','البعد عن الألفاظ الغريبة','استعمال ألفاظ جديدة','التوسع في دلالة الألفاظ'],a:0},
+{q:'أثَّر الإسلام في حياة العرب تأثيرًا واضحًا. كل مما يلي من ملامح هذا التأثير ما عدا أنه:',o:['غيَّر وبدَّل الكثير من صفاتهم من القسوة والشدة إلى الرفق واللين والرحمة','زاد من حبهم للزهو والتفاخر، فكانوا يتفاخرون بالآباء والأجداد والأنساب','قضى على الوثنية بكل أشكالها','جعلهم أمة مثالية دعائمها الدعوة إلى الخير والتعاون على البر والتقوى'],a:1},
+{l:'قال السائب بن العوام:',p:'قد ذهب اللوم فما من لوم … إن لم تُغاثوا بالدُّعا والصَّوم',q:'استنتج من البيت السابق سمة من سمات الشعر في عصر صدر الإسلام:',o:['التوسع في دلالة الألفاظ','التأنق في استخدام الصور','التفنن في الأغراض','استخدام الألفاظ الغريبة'],a:0},
+{l:'قال حسان:',p:'ويوم خيبر كانوا في كتيبته … يمشون كلُّهُمُ مستبسلٌ بطلُ',q:'استنتج من البيت السابق غرضًا شعريًّا ظهر في عصر صدر الإسلام:',o:['النقائض','الموشحات','شعر المدح','شعر المغازي والفتوح'],a:3},
+{q:'بِمَ تفسر انتقال النثر الإسلامي انتقالة نوعية عظيمة في صدر الإسلام؟',o:['بسبب احتفاء الحكام بالخطباء','بسبب التأثر بالقرآن والسنة','نظرًا للقيمة التاريخية للنثر','بسبب المناظرات التي تقام بين الخطباء'],a:1},
+{l:'قال الإمام علي:',p:'«أيها الناس، إن الله تعالى ذكره قد دلكم على تجارة تنجيكم من العذاب، وتُشفي بكم على الخير: إيمان بالله ورسوله، وجهاد في سبيله، وجعل ثوابه مغفرة الذنوب، ومساكن طيبة في جنات عدن».',q:'كل البدائل التالية من سمات خطبة الإمام ما عدا أنها:',o:['تميزت بطهارة ألفاظها','تأثرت بألفاظ القرآن الكريم','سارت على نسق الصنعة اللفظية','اشتملت على قيم الدعوة الإسلامية ومبادئها'],a:2},
+{l:'يقول عمر بن الخطاب:',p:'«أذكركم الله الحائل بينكم وبين قلوبكم، إلا ما عرفتم حق الله فعملتم له وقسرتم أنفسكم على طاعته، وجمعتم مع السرور بالنعم خوفًا لزوالها وانتقالها...».',q:'استنتج من الفقرة السابقة سمة من سمات الخطابة في عصر صدر الإسلام:',o:['عدم ترابط أفكارها','طرافة التشبيهات والاستعارات','التحرر من قيود الصنعة','التكلف في المحسنات'],a:2},
+{p:'«بسم الله الرحمن الرحيم، من محمد رسول الله إلى الحارث الغساني: سلام على من اتبع الهدى وآمن بالله وصدَّق، وإني أدعوك أن تؤمن بالله وحده لا شريك له يبقى لك ملكك».',q:'كل البدائل التالية تمثل سمة من سمات الرسالة ما عدا:',o:['الوضوح التام في اللفظ','الإيجاز والدقة','البعد عن التكلف في اللفظ والأسلوب','وضوح الحلية اللفظية'],a:3},
+{l:'يقول الرسول ﷺ:',p:'«أيها الناس، إن لكم معالم فانتهوا إلى معالمكم، وإن لكم نهاية فانتهوا إلى نهايتكم؛ فإن المؤمن بين مخافتين...».',q:'من خلال خطبة النبي ﷺ وضِّح أهم سمات الخطابة في عصر صدر الإسلام.',open:1,m:'التأثر بالقرآن الكريم في المعاني والألفاظ، والتحرر من قيود الصنعة والتكلف، والإيجاز ووضوح المعاني ودقة العبارة، وترابط الأفكار، واشتمالها على قيم الإسلام ومبادئه.'},
+{q:'حدِّد سبب رقي الخطابة في عصر صدر الإسلام:',o:['قلة الحروب وتفرُّغ الأدباء للخطابة','تنافس الخطباء لجذب انتباه السامعين','الدعوة الإسلامية وما اشتملت عليه من قيم ومبادئ','اهتمام الأدباء بفنون النثر أكثر من الشعر'],a:2},
+{l:'من رسالة علي بن أبي طالب لمالك بن الأشتر:',p:'«لا تندمن على عفو، ولا تبجحن بعقوبة، ولا تسرعن إلى بادرة وجدت عنها مندوحة، ولا تقولن إني مؤمر آمر فأطاع؛ فإن ذلك إدغال (إفساد) في القلب، ومنهكة للدين، وتقرب من الغير...».',q:'استنتج من خلال رسالة علي سبب تميز الرسائل في عصر صدر الإسلام.',open:1,m:'تأثرها بالقرآن الكريم والحديث الشريف، واشتمالها على قيم الإسلام ومبادئه ونصائحه، مع ازدهار الكتابة واتساع الدولة وحاجتها إلى المراسلات.'},
+{l:'من خطبة أبي بكر الصديق يوم السقيفة:',p:'«أيها الناس، نحن المهاجرون؛ أول الناس إسلامًا، وأكرمهم أحسابًا، وأوسطهم دارًا، وأحسنهم وجوهًا، وأكثر الناس ولادة في العرب، وأمسهم رحمًا برسول الله...».',q:'استنبط من خطبة الصديق أثر القرآن والحديث الشريف في الخطابة في عصر صدر الإسلام.',open:1,m:'طهارة الألفاظ وعفتها، والبعد عن التكلف، ووضوح المعاني وإيجازها، وقوة الحجة والإقناع بالمنطق، والاعتماد على القيم الإسلامية كالسبق إلى الإسلام.'},
+{l:'من أقوال أبي بكر الصديق:',p:'كل امرئ مُصبَّح في أهله … والموت أدنى من شراك نعله',q:'ميِّز: تحت أي فن نثري يندرج القول السابق؟',o:['الحكمة','الخطبة','الوصية','الرسالة'],a:0}
+];
+const G={A:{c:'var(--A)',h:'#1d7874',p:100},B:{c:'var(--B)',h:'#d4901a',p:150},C:{c:'var(--C)',h:'#b5313f',p:200},D:{c:'var(--D)',h:'#3b4f91',p:250}};
+const SQ=[
+{t:'start',n:'انطلاق'},{t:'p',g:'A',n:'الحكمة'},{t:'p',g:'A',n:'المثل'},{t:'luck',n:'حظ'},{t:'p',g:'A',n:'الوصية'},{t:'p',g:'A',n:'المنافرة'},
+{t:'rest',n:'استراحة'},{t:'p',g:'B',n:'شعر المغازي'},{t:'p',g:'B',n:'شعر الدعوة'},{t:'luck',n:'حظ'},{t:'p',g:'B',n:'الألفاظ الإسلامية'},{t:'p',g:'B',n:'الفتوحات'},
+{t:'bank',n:'بنك الحظ'},{t:'p',g:'C',n:'الخطابة'},{t:'p',g:'C',n:'الرسائل'},{t:'luck',n:'حظ'},{t:'p',g:'C',n:'أثر القرآن'},{t:'p',g:'C',n:'طهارة اللفظ'},
+{t:'gold',n:'السؤال الذهبي'},{t:'p',g:'D',n:'الخطبة الأموية'},{t:'p',g:'D',n:'رسائل الوعظ'},{t:'luck',n:'حظ'},{t:'p',g:'D',n:'الرسائل الديوانية'},{t:'p',g:'D',n:'جودة الصياغة'}];
+const POS=i=>i===0?[7,7]:i<6?[7,7-i]:i===6?[7,1]:i<12?[7-(i-6),1]:i===12?[1,1]:i<18?[1,1+(i-12)]:i===18?[1,7]:[1+(i-18),7];
+const COL=['#c0392b','#1f6fb2','#2e8b57','#8e44ad','#d35400','#16867a'];
+const DEFN=['الفريق الأول','الفريق الثاني','الفريق الثالث','الفريق الرابع','الفريق الخامس','الفريق السادس'];
+const LUCK=[
+{t:'مكافأة التفوق',d:'تحصل على 150 من البنك',f:T=>money(T,150)},
+{t:'نسيت الواجب!',d:'ادفع 100 غرامة تذهب إلى بنك الحظ',f:T=>fine(T,100)},
+{t:'انطلق للأمام',d:'تقدم 3 خانات',f:T=>moveBy(T,3)},
+{t:'راجع درسك',d:'ارجع خانتين للخلف',f:T=>moveBy(T,-2)},
+{t:'عُد إلى الانطلاق',d:'اذهب إلى خانة الانطلاق وخذ 200',f:T=>goTo(T,0)},
+{t:'هدية الأصدقاء',d:'خذ 50 من كل فريق',f:T=>{S.teams.forEach((o,i)=>{if(i!==T){money(i,-50);money(T,50)}})}},
+{t:'كرم الأدباء',d:'ادفع 50 لكل فريق',f:T=>{S.teams.forEach((o,i)=>{if(i!==T){money(i,50);money(T,-50)}})}},
+{t:'سؤال مضاعف',d:'أجب: الصحيح +200 والخطأ −100',f:T=>ask(T,{kind:'double'})},
+{t:'رمية إضافية',d:'ارمِ الزهر مرة أخرى بعد هذه البطاقة',f:T=>{S.extra=true}}];
+
+let S=null,busy=false,sound=true,nT=4,startM=1000,ac=null;
+// ---------- sound ----------
+function tone(f,d,type='sine',v=.15,when=0){if(!sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,t);
+g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const SFX={step:()=>tone(620,.06,'triangle',.08),dice:()=>{for(let i=0;i<8;i++)tone(180+Math.random()*300,.05,'square',.05,i*.06)},
+ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.14,i*.09)),bad:()=>{tone(220,.35,'sawtooth',.1);tone(160,.45,'sawtooth',.1,.15)},
+coin:()=>{tone(988,.08,'square',.07);tone(1319,.25,'square',.07,.08)},card:()=>tone(440,.15,'triangle',.1),tick:()=>tone(1000,.03,'square',.04)};
+// ---------- board ----------
+function buildBoard(){
+ const b=$('#board');b.innerHTML=SQ.map((s,i)=>{const [r,c]=POS(i);let inner='';
+  if(s.t==='p')inner=`<div class="band" style="background:${G[s.g].c}"></div><div class="nm">${s.n}</div><div class="pr">${G[s.g].p}</div><div class="own" id="own${i}"></div>`;
+  else if(s.t==='luck')inner=`<svg class="ic" viewBox="0 0 40 40" width="34" height="34"><rect x="7" y="5" width="26" height="30" rx="4" fill="#6b1a27"/><text x="20" y="28" font-size="22" text-anchor="middle" fill="#e3b23c" font-family="Reem Kufi">؟</text></svg><div class="nm">${s.n}</div>`;
+  else inner=`${icon(s.t)}<div class="nm">${s.n}</div>${s.t==='start'?'<div class="pr">+200</div>':s.t==='gold'?'<div class="pr">+250 / −100</div>':''}`;
+  return `<div class="sq ${s.t==='p'?'':s.t==='luck'?'luck':'corner'}" id="sq${i}" style="grid-row:${r};grid-column:${c}">${inner}</div>`}).join('')+
+ `<div id="center"><div id="logo">بنك الحظ</div><div id="sub">مسابقة الأدب</div>
+ <div id="jack"><svg width="44" height="44" viewBox="0 0 44 44"><ellipse cx="22" cy="32" rx="16" ry="6" fill="#b8861c"/><ellipse cx="22" cy="27" rx="16" ry="6" fill="#d9a22c"/><ellipse cx="22" cy="22" rx="16" ry="6" fill="#e3b23c"/><ellipse cx="22" cy="17" rx="16" ry="6" fill="#f3cd63"/></svg>
+ <div><div class="lbl">رصيد بنك الحظ</div><div class="v" id="jv">0</div></div></div>
+ <div id="decks"><div class="deck" style="background:var(--table2);--r:-6deg">حظ</div><div class="deck" style="background:var(--D);--r:5deg">أسئلة</div></div><div id="qleft"></div></div>`;
+}
+function icon(t){const m={start:'<path d="M6 22h24l-8-8M30 22l-8 8" stroke="#2f8f4e" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ rest:'<path d="M8 26h28v-8a6 6 0 0 0-6-6H14a6 6 0 0 0-6 6z" fill="#1d7874"/><path d="M6 26h32v4H6z" fill="#6b4a2c"/>',
+ bank:'<path d="M6 16 22 6l16 10z" fill="#b8861c"/><path d="M9 18h4v12H9zM20 18h4v12h-4zM31 18h4v12h-4z" fill="#d9a22c"/><path d="M6 32h32v4H6z" fill="#b8861c"/>',
+ gold:'<circle cx="22" cy="22" r="15" fill="#e3b23c" stroke="#b8861c" stroke-width="3"/><text x="22" y="30" font-size="22" text-anchor="middle" fill="#6b1a27" font-family="Reem Kufi">؟</text>'};
+ return `<svg class="ic" viewBox="0 0 44 44">${m[t]}</svg>`}
+// ---------- state ----------
+function newGame(){S={teams:Array.from({length:nT},(_,i)=>({n:($('#nm'+i)?.value||'').trim()||DEFN[i],c:COL[i],m:startM,pos:0})),
+ own:{},cur:0,jack:0,bag:shuffle([...QS.keys()]),used:0,log:[],extra:false};}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function save(){try{localStorage.setItem('bankAlHazz',JSON.stringify(S))}catch(e){}}
+function log(t){S.log.unshift(t);S.log=S.log.slice(0,40);}
+function money(i,v){S.teams[i].m+=v;if(v)float(i,v)}
+function fine(i,v){S.teams[i].m-=v;S.jack+=v;float(i,-v)}
+function float(i,v){const t=$('#toast');t.textContent=(v>0?'+':'−')+Math.abs(v);t.style.color=v>0?'#ffd35c':'#ff8b7b';t.classList.remove('go');void t.offsetWidth;t.classList.add('go');
+ v>0?SFX.coin():null;clearTimeout(float.h);float.h=setTimeout(()=>t.classList.remove('go'),1100)}
+// ---------- render ----------
+function render(){
+ const cur=S.cur;
+ $('#tname').textContent=S.teams[cur].n;$('#tname').style.color=S.teams[cur].c;
+ $('#teams').innerHTML=S.teams.map((t,i)=>{const props=Object.entries(S.own).filter(([k,v])=>v===i).map(([k])=>`<b style="background:${G[SQ[k].g].h}"></b>`).join('');
+  return `<div class="team ${i===cur?'cur':''}"><div class="dot" style="background:${t.c}">${i+1}</div><div style="flex:1">
+  <div class="tn">${esc(t.n)}</div><div class="tm ${t.m<0?'neg':''}">${t.m}</div><div class="props">${props||'<span class="tp">لا يملك خانات بعد</span>'}</div></div></div>`}).join('');
+ $('#jv').textContent=S.jack;
+ $('#qleft').textContent=`الأسئلة المتبقية: ${S.bag.length} من ${QS.length}`;
+ SQ.forEach((s,i)=>{if(s.t==='p'){const o=$('#own'+i);const w=S.own[i];o.style.background=w!==undefined?S.teams[w].c:'transparent'}});
+ $('#log').innerHTML=S.log.map(l=>`<p>${esc(l)}</p>`).join('');
+ placeTokens();save();
+}
+function placeTokens(){
+ document.querySelectorAll('.tok').forEach(e=>e.remove());const b=$('#board');
+ const groups={};S.teams.forEach((t,i)=>(groups[t.pos]=groups[t.pos]||[]).push(i));
+ for(const [p,arr] of Object.entries(groups)){const sq=$('#sq'+p);arr.forEach((i,k)=>{const d=document.createElement('div');d.className='tok'+(i===S.cur?' cur':'');
+  d.style.background=S.teams[i].c;d.textContent=i+1;const per=Math.min(arr.length,4),row=Math.floor(k/4),col=k%4,cnt=Math.min(per,arr.length-row*4);
+  d.style.left=(sq.offsetLeft+sq.offsetWidth/2-15+(col-(cnt-1)/2)*24)+'px';d.style.top=(sq.offsetTop+3+row*24)+'px';b.appendChild(d)})}
+}
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function die(el,v){el.innerHTML=[...Array(9)].map((_,k)=>`<i class="${PIPS[v].includes(k)?'on':''}"></i>`).join('')}
+// ---------- turn flow ----------
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function roll(){
+ if(busy)return;busy=true;$('#roll').disabled=true;S.extra=false;
+ const d1=$('#d1'),d2=$('#d2');d1.classList.add('roll');d2.classList.add('roll');SFX.dice();
+ for(let k=0;k<10;k++){die(d1,1+Math.floor(Math.random()*6));die(d2,1+Math.floor(Math.random()*6));await sleep(55)}
+ const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);die(d1,a);die(d2,b);d1.classList.remove('roll');d2.classList.remove('roll');
+ const T=S.cur;if(a===b)S.extra=true;
+ $('#tmsg').textContent=`رمى ${a} و ${b}`+(a===b?' – مزدوج! رمية إضافية':'');log(`${S.teams[T].n} رمى ${a+b}`);
+ await walk(T,a+b);await land(T);
+}
+async function walk(T,n){const st=n>0?1:-1;for(let k=0;k<Math.abs(n);k++){S.teams[T].pos=(S.teams[T].pos+st+24)%24;
+ if(st>0&&S.teams[T].pos===0){money(T,200);log(`${S.teams[T].n} مرّ بالانطلاق: +200`)}SFX.step();placeTokens();await sleep(230)}
+ const sq=$('#sq'+S.teams[T].pos);sq.classList.remove('hit');void sq.offsetWidth;sq.classList.add('hit');render()}
+async function moveBy(T,n){await walk(T,n);return land(T,true)}
+async function goTo(T,p){S.teams[T].pos=p;money(T,200);log(`${S.teams[T].n} عاد للانطلاق: +200`);render();}
+async function land(T,nested){
+ const i=S.teams[T].pos,s=SQ[i];
+ if(s.t==='start'){$('#tmsg').textContent='على خانة الانطلاق'}
+ else if(s.t==='rest'){$('#tmsg').textContent='استراحة… لا شيء يحدث';log(`${S.teams[T].n} في الاستراحة`)}
+ else if(s.t==='bank'){const v=S.jack;S.jack=0;money(T,v);SFX.ok();$('#tmsg').textContent=v?`ربح بنك الحظ: +${v}`:'بنك الحظ فارغ الآن';log(`${S.teams[T].n} أخذ بنك الحظ (${v})`)}
+ else if(s.t==='gold'){await ask(T,{kind:'gold'})}
+ else if(s.t==='luck'){await luck(T)}
+ else{const w=S.own[i];await ask(T,{kind:w===undefined?'buy':w===T?'mine':'rent',sq:i,owner:w})}
+ if(!nested)endTurn();
+}
+function endTurn(){render();if(!S.extra){S.cur=(S.cur+1)%S.teams.length;$('#tmsg').textContent='ارمِ الزهر'}else $('#tmsg').textContent='رمية إضافية لنفس الفريق';
+ S.extra=false;busy=false;$('#roll').disabled=false;render();if(!S.bag.length&&!S.done){S.done=true;showWin()}}
+function luck(T){return new Promise(res=>{const c=LUCK[Math.floor(Math.random()*LUCK.length)];SFX.card();
+ $('#ctit').textContent=c.t;$('#cdes').textContent=c.d;$('#cardov').classList.add('show');$('#cok').focus();
+ $('#cok').onclick=async()=>{$('#cardov').classList.remove('show');log(`${S.teams[T].n}: بطاقة حظ «${c.t}»`);await c.f(T);render();res()}})}
+// ---------- questions ----------
+let timerH=null;
+function ask(T,ctx){return new Promise(res=>{
+ if(!S.bag.length){S.bag=shuffle([...QS.keys()]);log('بدأت دورة جديدة من الأسئلة')}
+ const qi=S.bag.pop(),Q=QS[qi],team=S.teams[T];
+ const title=ctx.kind==='gold'?'السؤال الذهبي':ctx.kind==='double'?'سؤال مضاعف':SQ[ctx.sq].n;
+ const stake=ctx.kind==='buy'?'الصحيح: تمتلك الخانة • الخطأ: غرامة 50':ctx.kind==='rent'?`الصحيح: تُعفى من الإيجار • الخطأ: تدفع ${rent(ctx.sq)} لـ ${S.teams[ctx.owner].n}`:
+  ctx.kind==='mine'?`الصحيح: ربح ${G[SQ[ctx.sq].g].p/2}`:ctx.kind==='gold'?'الصحيح: +250 • الخطأ: −100':'الصحيح: +200 • الخطأ: −100';
+ $('#qhead').style.background=ctx.sq!==undefined?G[SQ[ctx.sq].g].h:'#6b1a27';
+ $('#qsq').textContent=title;$('#qteam').textContent=team.n;
+ $('#qlead').textContent=(Q.l||'')+(Q.l?'  ':'');$('#qlead').style.display=Q.l?'block':'none';
+ $('#qpass').textContent=Q.p||'';$('#qpass').style.display=Q.p?'block':'none';
+ $('#qq').textContent=Q.q;$('#qmodel').style.display='none';$('#qmt').textContent=Q.m||'';
+ $('#qres').style.display='none';
+ const act=$('#qact');act.innerHTML=`<div style="width:100%;text-align:center;font-weight:700;color:#7a5a3a">${esc(stake)}</div>`;
+ if(Q.open){$('#qopts').innerHTML='';act.innerHTML+=`<button class="big b-gold" id="show">اعرض الإجابة النموذجية</button>`;
+  $('#show').onclick=()=>{$('#qmodel').style.display='block';act.innerHTML=`<button class="big b-ok" id="yes">إجابة صحيحة</button><button class="big b-bad" id="no">إجابة خاطئة</button>`;
+   $('#yes').onclick=()=>done(true);$('#no').onclick=()=>done(false)}}
+ else{$('#qopts').innerHTML=Q.o.map((o,k)=>`<button class="opt" data-k="${k}"><span class="l">${AR[k]}</span><span>${esc(o)}</span></button>`).join('');
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k))}
+ $('#qov').classList.add('show');
+ let sec=Q.open?60:30;const tot=sec;tick();clearInterval(timerH);timerH=setInterval(()=>{sec--;tick();if(sec<=5&&sec>0)SFX.tick();if(sec<=0){clearInterval(timerH);timeUp()}},1000);
+ function tick(){$('#tsec').textContent=Math.max(0,sec);$('#tring').style.strokeDashoffset=188.5*(1-Math.max(0,sec)/tot)}
+ function timeUp(){if(Q.open){$('#qmodel').style.display='block';done(false,'انتهى الوقت')}else pick(-1)}
+ function pick(k){document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const j=+b.dataset.k;if(j===Q.a)b.classList.add('right');else if(j===k)b.classList.add('wrong')});
+  done(k===Q.a,k<0?'انتهى الوقت':'')}
+ function done(ok,why=''){clearInterval(timerH);
+  let eff='';
+  if(ctx.kind==='buy'){if(ok){S.own[ctx.sq]=T;eff=`أصبحت خانة «${SQ[ctx.sq].n}» ملك ${team.n}`}else{fine(T,50);eff='غرامة 50 ذهبت إلى بنك الحظ'}}
+  else if(ctx.kind==='rent'){const r=rent(ctx.sq);if(ok)eff='نجا من الإيجار!';else{money(T,-r);money(ctx.owner,r);eff=`دفع ${r} إيجارًا لـ ${S.teams[ctx.owner].n}`}}
+  else if(ctx.kind==='mine'){const v=G[SQ[ctx.sq].g].p/2;if(ok){money(T,v);eff=`ربح ${v} من خانته`}else eff='لا ربح هذه المرة'}
+  else if(ctx.kind==='gold'){if(ok){money(T,250);eff='+250'}else{fine(T,100);eff='−100 إلى بنك الحظ'}}
+  else{if(ok){money(T,200);eff='+200'}else{fine(T,100);eff='−100 إلى بنك الحظ'}}
+  ok?SFX.ok():SFX.bad();if(ok&&ctx.kind!=='buy')null;
+  log(`${team.n}: ${ok?'إجابة صحيحة':'إجابة خاطئة'} – ${eff}`);render();
+  const r=$('#qres');r.style.display='block';r.style.color=ok?'var(--ok)':'var(--bad)';
+  r.innerHTML=`${ok?'إجابة صحيحة!':(why||'إجابة خاطئة')}<small>${esc(eff)}</small>`;
+  act.innerHTML=`<button class="big b-dark" id="cont">متابعة</button>`;$('#cont').focus();
+  $('#cont').onclick=()=>{$('#qov').classList.remove('show');res()}}
+})}
+function rent(i){const g=SQ[i].g,o=S.own[i];const all=SQ.every((s,k)=>s.g!==g||S.own[k]===o);return G[g].p/2*(all?2:1)}
+// ---------- end ----------
+function showWin(){const sc=S.teams.map((t,i)=>{const pv=Object.entries(S.own).filter(([k,v])=>v===i).reduce((a,[k])=>a+G[SQ[k].g].p,0);return{t,pv,s:t.m+pv}}).sort((a,b)=>b.s-a.s);
+ $('#rank').innerHTML=sc.map((x,k)=>`<div><span class="pos">${k+1}</span><span style="width:22px;height:22px;border-radius:50%;background:${x.t.c}"></span>
+ <span>${esc(x.t.n)}<br><small>رصيد ${x.t.m} + خانات ${x.pv}</small></span><span class="sc">${x.s}</span></div>`).join('');
+ $('#winov').classList.add('show');SFX.ok();confetti()}
+function confetti(){const st=$('#stage');for(let i=0;i<120;i++){const c=document.createElement('div');c.className='conf';c.style.left=Math.random()*1600+'px';
+ c.style.background=['#e3b23c','#c0392b','#1f6fb2','#2e8b57','#fff'][i%5];c.style.animationDuration=(2+Math.random()*2.5)+'s';c.style.animationDelay=Math.random()*1.2+'s';
+ st.appendChild(c);setTimeout(()=>c.remove(),5000)}}
+// ---------- setup ----------
+function setup(){
+ $('#cnt').innerHTML=[2,3,4,5,6].map(n=>`<button class="${n===nT?'on':''}" data-n="${n}">${n}</button>`).join('');
+ $('#mny').innerHTML=[500,1000,1500].map(n=>`<button style="width:auto;padding:0 14px" class="${n===startM?'on':''}" data-m="${n}">${n}</button>`).join('');
+ const prev=[...document.querySelectorAll('#names input')].map(e=>e.value);
+ $('#names').innerHTML=Array.from({length:nT},(_,i)=>`<div><i style="background:${COL[i]}"></i><input id="nm${i}" maxlength="18" value="${esc(prev[i]||DEFN[i])}" aria-label="اسم الفريق ${i+1}"></div>`).join('');
+ document.querySelectorAll('#cnt button').forEach(b=>b.onclick=()=>{nT=+b.dataset.n;setup()});
+ document.querySelectorAll('#mny button').forEach(b=>b.onclick=()=>{startM=+b.dataset.m;setup()});
+}
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);$('#stage').style.transform=`scale(${s})`}
+addEventListener('resize',fit);fit();
+buildBoard();setup();
+let saved=null;try{saved=JSON.parse(localStorage.getItem('bankAlHazz')||'null')}catch(e){}
+if(saved&&saved.teams&&!saved.done)$('#resume').style.display='';
+$('#resume').onclick=()=>{S=saved;$('#setov').classList.remove('show');busy=false;render();die($('#d1'),1);die($('#d2'),1)};
+$('#start').onclick=()=>{newGame();log('بدأت اللعبة! بالتوفيق للجميع');$('#setov').classList.remove('show');die($('#d1'),1);die($('#d2'),1);render()};
+$('#roll').onclick=roll;
+addEventListener('keydown',e=>{if(e.code==='Space'&&!busy&&S&&!document.querySelector('.ov.show')){e.preventDefault();roll()}});
+$('#snd').onclick=()=>{sound=!sound;$('#snd').textContent='الصوت: '+(sound?'يعمل':'متوقف')};
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+$('#end').onclick=()=>{if(S)showWin()};
+$('#back').onclick=()=>$('#winov').classList.remove('show');
+$('#again').onclick=()=>{$('#winov').classList.remove('show');try{localStorage.removeItem('bankAlHazz')}catch(e){};$('#resume').style.display='none';setup();$('#setov').classList.add('show')};
+die($('#d1'),5);die($('#d2'),6);
+}
+</script>
+</body>
+</html>
